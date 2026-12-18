@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seoul Bike demand planner</title>
+<title>Smart Bike Rental Demand Forecasting</title>
 <style>
 :root{--ink:#102f43;--dim:#4d6573;--wash:#edf3f3;--card:#fff;--border:#d6e2e3;--teal:#00998c;--orange:#c4561a;--blue:#4a6fc0;--grey:#9aa8b1;--navy:#122f46;--sel:#e4f4ef}
 *{box-sizing:border-box}
@@ -39,6 +39,7 @@ input[type=range]{width:240px;accent-color:var(--teal)}
 .note{border-left:4px solid var(--teal);background:#dcece8;border-radius:0 9px 9px 0;padding:12px 16px;margin:6px 0 12px}
 .note.warn{border-color:var(--orange);background:#f7e7dc}
 .note.rec{border-color:#00796f;background:#d3eee6}
+.note ul{margin:4px 0 0}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid #e2ecec;text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-weight:600}
@@ -62,8 +63,8 @@ footer a{color:#00796f}
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><strong>🚲 Seoul Bike · Evening Demand Planner</strong>
-      <span>Celine Leo · 2602077622 · LA 18 · Enterprise Analytics (ISYS6933003)</span></div>
+    <div class="brand"><strong>🚲 Smart Bike Rental Demand Forecasting</strong>
+      <span>Planning the evening shift in Seoul’s bike-sharing system · Celine Leo · 2602077622 · LA 18 · Enterprise Analytics (ISYS6933003)</span></div>
     <nav role="tablist" aria-label="Dashboard sections">
       <button role="tab" aria-selected="true" data-tab="desc">Descriptive</button>
       <button role="tab" aria-selected="false" data-tab="pred">Predictive</button>
@@ -71,7 +72,7 @@ footer a{color:#00796f}
       <button role="tab" aria-selected="false" data-tab="qual">Data &amp; pipeline</button>
     </nav>
   </div>
-  <div class="question"><div class="wrap">Decision at 16:00: should a dispatcher review station balances before the 17:00–19:00 evening peak? · UCI Seoul Bike Sharing Demand, 1 Dec 2017 – 30 Nov 2018, hourly</div></div>
+  <div class="question"><div class="wrap">The proposed policy uses the forecast available at 16:00 to decide whether an extra check is warranted before 17:00. · 8,760 hourly records, 1 December 2017 through 30 November 2018</div></div>
 </header>
 
 <main class="wrap">
@@ -79,8 +80,8 @@ footer a{color:#00796f}
 
   <!-- ===================== DESCRIPTIVE ===================== -->
   <section id="desc" role="tabpanel">
-    <h2>When does the system handle the most trips?</h2>
-    <p class="sub">Filter the historical profile by season and day type. Shaded band = the 17:00–19:00 review window.</p>
+    <h2>Which hours and seasons carry the most rentals, and how do weekday, weekend and wet-hour patterns differ?</h2>
+    <p class="sub">Select a season and day type to compare hourly and monthly averages. Shaded band: the hours beginning at 17:00, 18:00 and 19:00.</p>
     <div class="controls">
       <label>Season<select id="fSeason"><option>All seasons</option><option>Winter</option><option>Spring</option><option>Summer</option><option>Autumn</option></select></label>
       <label>Day type<select id="fDay"><option value="all">All days</option><option value="0">Weekday</option><option value="1">Weekend</option></select></label>
@@ -94,24 +95,29 @@ footer a{color:#00796f}
       <div class="card"><h3>Season · all hours</h3><div class="chart short" id="cSeason"></div></div>
       <div class="card"><h3>Rain · open hours</h3><div class="chart short" id="cRain"></div></div>
     </div>
-    <div class="note"><b>Finding.</b> The 18:00 mean was <b>1,503</b> rentals against <b>133</b> at 04:00; at 18:00 weekdays exceed weekends by about 544 trips. Summer averaged <b>1,034</b> rentals/hour, 4.58× winter (226), and summer weekends peak later, at <b>20:00</b> (try Summer + Weekend). Rainy open hours averaged <b>167</b> vs <b>766</b> dry.
-      <br><b>Implication.</b> Protect the hour before 17:00 for evening preparation and check the weather before committing resources. Calendar and weather overlap, so these gaps are not causal effects.</div>
+    <div class="note"><b>Findings</b>
+      <ul>
+        <li>At 08:00, weekdays averaged 1,256 rentals compared with 413 on weekends. By 17:00, the profiles nearly coincided at about 1,139. An hour later they diverged sharply, with 1,658 weekday rentals against 1,114 on weekends.</li>
+        <li>The annual 18:00 mean was 1,503, compared with 133 at 04:00. The shift lead can protect preparation time before the evening peak and consider the quieter hours for work that can safely move.</li>
+        <li>Summer averaged 1,034 rentals per hour, 4.58 times the winter mean of 226. Summer weekends shifted the peak to 20:00, with an average of 1,761.</li>
+        <li>The rain chart compares 516 rainy operating hours with 7,949 dry ones. Their means were 167 and 766 rentals. A supervisor should revisit a planned transfer when rain is expected. These comparisons combine different seasons and times of day, so they cannot identify how many trips rain alone prevented.</li>
+      </ul></div>
   </section>
 
   <!-- ===================== PREDICTIVE ===================== -->
   <section id="pred" role="tabpanel" hidden>
-    <h2>How close does the forecast get on later, unseen dates?</h2>
-    <p class="sub">Chronological split · train 1 Dec 2017 – 31 Aug 2018 (6,576 h) · test 1 Sep – 30 Nov 2018 (2,184 h, mean 819.6 rentals/h). The <b>advance</b> model uses only information available at 16:00 (calendar + past rentals).</p>
+    <h2>How accurately can the team estimate rentals on later dates from information available before the shift?</h2>
+    <p class="sub">The first 6,576 observations run through 31 August 2018. The remaining 2,184 cover September to November and average 819.6 rentals per hour. Each advance prediction combines hour, weekday, weekend and holiday status with the same hour yesterday, the same hour last week, a seven-day mean and a median over four matching weekdays.</p>
     <div class="controls">
       <label>Error window<select id="fWindow"></select></label>
     </div>
     <div class="grid g2e">
       <div class="card"><h3 id="maeTitle">Mean absolute error by method</h3><div class="chart" id="cMae"></div></div>
-      <div class="card"><h3>Error table</h3><div class="tablewrap" id="tMetrics"></div>
-        <p class="sub" style="margin-top:8px">Bias = forecast − actual · P90 = 90th percentile of absolute error. Weather models use same-hour observed weather, which is not available at 16:00; they help explain deviations after the fact.</p></div>
+      <div class="card"><h3>Errors in rentals per hour, September to November 2018</h3><div class="tablewrap" id="tMetrics"></div>
+        <p class="sub" style="margin-top:8px">Mean absolute error (MAE) measures the average size of a miss. Root mean squared error (RMSE) gives large misses more weight. Bias is the forecast minus the recorded count. P90 is the 90th percentile of absolute error.</p></div>
     </div>
     <div class="card" style="margin-bottom:12px">
-      <h3>Actual vs predicted rentals</h3>
+      <h3>Actual and advance estimates</h3>
       <div class="controls" style="border:0;padding:4px 0;margin:0">
         <label>From<input type="date" id="fFrom" min="2018-09-01" max="2018-11-30" value="2018-09-01"></label>
         <label>To<input type="date" id="fTo" min="2018-09-01" max="2018-11-30" value="2018-09-07"></label>
@@ -122,49 +128,60 @@ footer a{color:#00796f}
       <div class="chart tall" id="cSeries"></div>
       <p class="sub" id="rangeStats"></p>
     </div>
-    <div class="card" style="margin-bottom:12px"><h3>What drives the advance forecast</h3><div class="chart" id="cImp"></div></div>
-    <div class="note"><b>Finding.</b> The advance forecast cut MAE from <b>331.3</b> (fixed hourly profile) to <b>186.4</b> rentals/hour (−43.7%), but its error rises to <b>364.4</b> in open evening hours and <b>480.6</b> at 18:00. The two history features share most of the signal, so their weights do not measure causes.
-      <br><b>Implication.</b> Use the forecast to decide <i>when to look</i>, not how many bikes to move; an alert should trigger an inspection before any vehicle or staff commitment.</div>
+    <div class="card" style="margin-bottom:12px"><h3>Relative feature importance in the advance model</h3><div class="chart" id="cImp"></div></div>
+    <div class="note"><b>Findings</b>
+      <ul>
+        <li>The advance forecast reduced MAE by 43.7% against the hourly mean and 42.7% against last week. The weather model with a closure rule had the lowest RMSE, but it uses observations unavailable at 16:00.</li>
+        <li>The mean for the same hour over seven days contributed 42.3% and the median for four matching weekdays contributed 41.0%. These are properties of the fitted models, so they cannot establish what causes people to ride.</li>
+        <li>At 18:00, the average absolute error was more than twice the open-hour MAE. The small overall bias hides errors in both directions.</li>
+        <li>Use the advance model for the 16:00 decision. The larger 364.4 error in open evening hours makes a staff review worthwhile. The weather model remains useful for explaining deviations after observations arrive.</li>
+      </ul></div>
   </section>
 
   <!-- ===================== PRESCRIPTIVE ===================== -->
   <section id="presc" role="tabpanel" hidden>
-    <h2>When should dispatchers run an extra check?</h2>
-    <p class="sub">Rule: at 16:00 take the largest advance forecast for 17:00, 18:00 and 19:00. If it reaches the trigger, request one review. An evening is <b>busy</b> if any actual hour reaches the busy marker. 81 open test evenings (Sep–Nov 2018). Report assumptions: busy evening ≥ <b>1,500</b> rentals in an hour · <b>15</b> minutes per check · one missed peak = <b>4</b> review units.</p>
+    <h2>Compared with checking every open evening, how many checks would a forecast trigger avoid, and how many busy evenings would it miss?</h2>
+    <p class="sub">At 16:00, compare the largest predicted hourly count for 17:00, 18:00 and 19:00 with the review trigger. If it reaches the trigger, ask the dispatcher to check live station balances and available crews. A planned closure suspends the review. An evening counts as busy if at least one actual hour reaches 1,500 rentals. Assume one check takes one dispatcher 15 minutes; assign one review unit to each check and four units to each missed peak.</p>
     <div class="controls">
       <label>Review trigger: <output id="trigOut">1,200</output><input type="range" id="fTrig" min="0" max="2000" step="50" value="1200"></label>
       <label>Quick pick<select id="fPick"><option value="0">Check all</option><option value="1200" selected>1,200 (pilot)</option><option value="1350">1,350 (comparison)</option><option value="1500">1,500</option><option value="1650">1,650</option><option value="1800">1,800</option></select></label>
     </div>
     <div class="kpis" id="presKpis" style="grid-template-columns:repeat(6,1fr)"></div>
     <div class="card" style="margin-bottom:12px"><h3>Fewer reviews come with more missed busy evenings</h3><div class="chart tall" id="cTrade"></div></div>
-    <div class="card" style="margin-bottom:12px"><h3>Scenario comparison</h3><div class="tablewrap" id="tScen"></div></div>
+    <div class="card" style="margin-bottom:12px"><h3>Retrospective decisions at alternative hourly triggers</h3><div class="tablewrap" id="tScen"></div></div>
     <div class="grid g12">
       <div class="card"><h3>Inspect one evening</h3>
         <div class="controls" style="border:0;padding:0;margin:4px 0"><label>Date<select id="fDate"></select></label></div>
         <div id="dayBadge"></div>
         <div class="daystats" id="dayStats"></div>
-        <p class="sub" style="margin-top:10px">Try <b>Mon 03 Sep</b> (13 mm rain → false alert) and <b>Sun 04 Nov</b> (missed at 1,350, caught at 1,200).</p>
+        <p class="sub" style="margin-top:10px">On Monday, 3 September, the largest prediction was 1,794. Actual rentals reached only 113 in the window. On Sunday, 4 November, the model expected a peak of 1,267; a trigger of 1,350 missed the event, while 1,200 would have prompted a check.</p>
       </div>
       <div class="card"><h3 id="dayTitle">Selected day</h3><div class="chart tall" id="cDay"></div></div>
     </div>
-    <div class="note rec"><b>Recommendation.</b> Start a monitored four-week pilot at a <b>1,200</b> trigger while routine checks continue: it calls 78 checks over 81 open evenings, catches all <b>66</b> busy evenings and saves 45 minutes per quarter. <b>1,350</b> saves another 45 minutes but missed the busy Sunday of 4 November, so keep it as the comparison. Log the 16:00 forecast, both recommendations, the action taken, check duration and station availability, and require live station data before moving bikes.</div>
-    <div class="note warn"><b>Limitations.</b> Rentals are completed trips, not unmet demand or station inventory. The 15-minute check and the cost of a miss are assumptions; thresholds were explored retrospectively on one autumn quarter.</div>
+    <div class="note rec"><b>Recommendation.</b> Start a monitored trial at a forecast peak of 1,200 rentals per hour. In the historical comparison, this rule called for 78 checks across 81 open evenings and caught all 66 evenings that reached 1,500 rentals in an hour. At 15 minutes per check, it saved 45 minutes over the quarter. A higher trigger of 1,350 saved another 45 minutes but missed a busy Sunday. For four weeks, log the 16:00 prediction, the recommendation at both thresholds and the action actually taken; record check duration and station availability before and after intervention. A forecast should trigger inspection before a supervisor commits vehicles or staff.</div>
+    <div class="note warn"><b>Limitations</b>
+      <ul>
+        <li><b>Recorded trips and unmet demand.</b> A bicycle that was unavailable cannot generate a rental record. To evaluate customer service, the operator would need station inventories, return capacity and evidence of unsuccessful rental attempts.</li>
+        <li><b>Weather and closure information.</b> The weather comparison uses measurements taken during the target hour; applying it prospectively would require archived forecasts with issue times. The advance model avoids that timing problem, but it can miss sudden weather changes. Both the advance model and the schedule-adjusted comparisons assume known service status.</li>
+        <li><b>One test quarter.</b> The file covers a single year, and autumn occurs entirely after the training cutoff.</li>
+        <li><b>What the simulation can establish.</b> The thresholds were explored retrospectively. The 15-minute duration and the relative cost of a missed peak are assumptions.</li>
+      </ul></div>
   </section>
 
   <!-- ===================== QUALITY ===================== -->
   <section id="qual" role="tabpanel" hidden>
-    <h2>Data quality and pipeline</h2>
-    <p class="sub">Six stages from the UCI file to the 16:00 shift review.</p>
+    <h2>Data pipeline and preprocessing</h2>
+    <p class="sub">Six stages from the UCI file to the shift review.</p>
     <div class="grid g2e">
-      <div class="card"><h3>Preprocessing audit</h3><div class="tablewrap" id="tQual"></div>
+      <div class="card"><h3>Audit of the hourly series before lag construction</h3><div class="tablewrap" id="tQual"></div>
         <ul>
-          <li>All <b>295</b> zero-rental hours coincide with service closures: kept, not imputed.</li>
-          <li>6 Oct 2018 was closed only 00:00–06:00; the hourly service flag takes precedence.</li>
-          <li><b>158</b> high-rental hours above the Tukey fence (2,376.6; 87 at 18:00) are kept because they are the peaks to anticipate.</li>
-          <li>17 zero-humidity readings are flagged; the advance model uses no same-hour weather.</li>
+          <li>All 295 zero counts occur during closures. The annual profile retains them, while the advance model learns from open hours and assigns zero when a scheduled closure applies.</li>
+          <li>On 6 October the service was closed for the first seven hours and then reopened. Treating the whole date as closed would erase 17 operating hours. The hourly service flag therefore takes precedence over its column name.</li>
+          <li>The upper rental fence equals the third quartile plus 1.5 times the interquartile range, or 2,376.625 rentals. Of the 158 observations above it, 87 occurred at 18:00. Capping these hours would suppress the peaks the team needs to anticipate.</li>
+          <li>Seventeen humidity readings of zero remain flagged for review. The advance model does not use them.</li>
         </ul></div>
       <div class="card"><h3>Data pipeline</h3><img class="pipe" alt="Pipeline: UCI CSV source, pandas ingestion, local CSV storage, preprocessing, scikit-learn modelling, offline dashboard" src="data:image/png;base64,__PIPELINE_PNG__">
-        <p class="sub" style="margin-top:8px">Refresh: load completed hours overnight, reconcile planned closures before 16:00, review errors weekly and test a replacement model monthly on a later validation window.</p></div>
+        <p class="sub" style="margin-top:8px">For live use, load completed hours overnight and reconcile planned closures before the 16:00 decision. Keep each forecast as issued. Review errors weekly and test a replacement model monthly on a later validation window.</p></div>
     </div>
   </section>
 
