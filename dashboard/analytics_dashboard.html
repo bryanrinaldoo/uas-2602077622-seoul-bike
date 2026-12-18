@@ -184,18 +184,21 @@ const D = {"kpi":{"total":6172314,"hours":8760,"closed":295,"days":365},"periods
 const C = {teal:'#00998c', orange:'#c4561a', blue:'#4a6fc0', grey:'#9aa8b1', navy:'#122f46', ink:'#102f43', dim:'#4d6573'};
 const fmt = (v, d=0) => Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
 const $ = id => document.getElementById(id);
-const CFG = {displayModeBar:false, responsive:true};
+// Line charts: hover tooltips only (no toolbar, no drag-zoom). Bar charts: fully static.
+const CFG = {displayModeBar:false, responsive:true, scrollZoom:false, doubleClick:false};
+const STATIC = {staticPlot:true, responsive:true};
 function L(extra={}) {
   return Object.assign({
     margin:{l:56, r:14, t:10, b:44}, paper_bgcolor:'#fff', plot_bgcolor:'#fff',
     font:{family:'system-ui,-apple-system,Segoe UI,Arial,sans-serif', size:13, color:C.ink},
     xaxis:{showgrid:false, linecolor:'#d6e2e3', ticks:''},
     yaxis:{gridcolor:'#edf3f3', zeroline:false, tickformat:',', ticks:''},
-    legend:{orientation:'h', x:0, y:1.12}, hoverlabel:{bgcolor:'#fff', bordercolor:'#d6e2e3', font:{color:C.ink}},
+    legend:{orientation:'h', x:0, y:1.12}, dragmode:false, hoverlabel:{bgcolor:'#fff', bordercolor:'#d6e2e3', font:{color:C.ink}},
     bargap:.32
   }, extra);
 }
 const plot = (id, data, layout) => Plotly.react(id, data, layout, CFG);
+const plotBar = (id, data, layout) => Plotly.react(id, data, layout, STATIC);
 function kpi(label, value, small='', accent=false) {
   return `<div class="kpi${accent?' accent':''}"><span>${label}</span><b>${value}</b><small>${small}</small></div>`;
 }
@@ -254,16 +257,16 @@ function renderDesc() {
   const months = D.periods.filter(p => season==='All seasons' || D.seasonOf[p]===season);
   const ms = months.map(p => { let a=0,b=0; rowsDay.filter(r=>r[0]===p).forEach(r=>{a+=r[4]; b+=r[5];}); return b?a/b:null; });
   const lab = months.map(p => new Date(p+'-01T00:00').toLocaleDateString('en-GB',{month:'short', year:'2-digit'}));
-  plot('cMonth', [{type:'bar', x:lab, y:ms, marker:{color:C.teal}, text:ms.map(v=>v==null?'':fmt(v)), textposition:'outside', cliponaxis:false,
+  plotBar('cMonth', [{type:'bar', x:lab, y:ms, marker:{color:C.teal}, text:ms.map(v=>v==null?'':fmt(v)), textposition:'outside', cliponaxis:false,
     customdata:months.map(p=>D.seasonOf[p]), hovertemplate:'%{x} (%{customdata}) · %{y:,.0f} rentals/h<extra></extra>'}],
     L({yaxis:{gridcolor:'#edf3f3', tickformat:',', title:'Mean rentals / hour', range:[0, Math.max(...ms.filter(v=>v!=null))*1.15]}, margin:{l:56,r:10,t:22,b:44}}));
 }
 ['fSeason','fDay'].forEach(id => $(id).addEventListener('change', renderDesc));
 renderDesc();
-plot('cSeason', [{type:'bar', x:D.season.labels, y:D.season.all, marker:{color:C.teal}, text:D.season.all.map(v=>fmt(v)), textposition:'outside', cliponaxis:false,
+plotBar('cSeason', [{type:'bar', x:D.season.labels, y:D.season.all, marker:{color:C.teal}, text:D.season.all.map(v=>fmt(v)), textposition:'outside', cliponaxis:false,
   customdata:D.season.open, hovertemplate:'%{x}: %{y:,.0f} all hours · %{customdata:,.0f} open hours<extra></extra>'}],
   L({yaxis:{gridcolor:'#edf3f3', tickformat:',', title:'Mean rentals / hour'}, margin:{l:56,r:10,t:22,b:34}}));
-plot('cRain', [{type:'bar', x:D.rain.labels, y:D.rain.mean, marker:{color:[C.teal, C.blue]}, text:D.rain.mean.map(v=>fmt(v)), textposition:'outside', cliponaxis:false,
+plotBar('cRain', [{type:'bar', x:D.rain.labels, y:D.rain.mean, marker:{color:[C.teal, C.blue]}, text:D.rain.mean.map(v=>fmt(v)), textposition:'outside', cliponaxis:false,
   customdata:D.rain.hours, hovertemplate:'%{x}: %{y:,.0f} rentals/h over %{customdata:,} open hours<extra></extra>'}],
   L({yaxis:{gridcolor:'#edf3f3', tickformat:',', title:'Mean rentals / open hour'}, margin:{l:56,r:10,t:22,b:34}}));
 
@@ -273,7 +276,7 @@ $('fWindow').innerHTML = windows.map(w=>`<option>${w}</option>`).join('');
 function renderMetrics() {
   const w = $('fWindow').value, rows = D.metrics.filter(m=>m.Window===w).sort((a,b)=>b.MAE-a.MAE);
   $('maeTitle').textContent = `Mean absolute error by method · ${w}`;
-  plot('cMae', [{type:'bar', orientation:'h', y:rows.map(r=>r.Method), x:rows.map(r=>r.MAE),
+  plotBar('cMae', [{type:'bar', orientation:'h', y:rows.map(r=>r.Method), x:rows.map(r=>r.MAE),
     marker:{color:rows.map(r=>r.Method==='Advance'?C.teal:C.grey)}, text:rows.map(r=>fmt(r.MAE,1)), textposition:'outside', cliponaxis:false,
     hovertemplate:'%{y}: MAE %{x:,.1f}<extra></extra>'}],
     L({xaxis:{showgrid:false, title:'Rentals per hour', tickformat:','}, yaxis:{automargin:true, gridcolor:'#fff'}, margin:{l:10,r:40,t:10,b:44}}));
@@ -303,7 +306,7 @@ renderSeries();
 
 (function(){
   const imp = Object.entries(D.importance).sort((a,b)=>a[1]-b[1]);
-  plot('cImp', [{type:'bar', orientation:'h', y:imp.map(e=>e[0]), x:imp.map(e=>e[1]), marker:{color:imp.map(e=>e[1]>.3?C.teal:C.grey)},
+  plotBar('cImp', [{type:'bar', orientation:'h', y:imp.map(e=>e[0]), x:imp.map(e=>e[1]), marker:{color:imp.map(e=>e[1]>.3?C.teal:C.grey)},
     text:imp.map(e=>(e[1]*100).toFixed(1)+'%'), textposition:'outside', cliponaxis:false, hovertemplate:'%{y}: %{x:.1%} of split improvement<extra></extra>'}],
     L({xaxis:{showgrid:false, tickformat:'.0%', range:[0,.5], title:'Share of split improvement'}, yaxis:{automargin:true, gridcolor:'#fff'}, margin:{l:10,r:30,t:10,b:44}}));
 })();
