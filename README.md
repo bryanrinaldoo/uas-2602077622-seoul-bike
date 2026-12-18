@@ -5,6 +5,10 @@
 Celine Leo · 2602077622 · Class LA 18
 Enterprise Analytics (ISYS6933003) · BINUS University · Individual Take-Home Project
 
+[![Build and deploy dashboard](https://github.com/bryanrinaldoo/uas-2602077622-seoul-bike/actions/workflows/deploy-dashboard.yml/badge.svg)](https://github.com/bryanrinaldoo/uas-2602077622-seoul-bike/actions/workflows/deploy-dashboard.yml)
+
+**🔗 Live dashboard: <https://bryanrinaldoo.github.io/uas-2602077622-seoul-bike/>**
+
 ---
 
 ## Business problem
@@ -101,8 +105,10 @@ replacement model monthly on a later validation window.
 
 ## Dashboard
 
-Open **`dashboard/analytics_dashboard.html`** in any browser. It is a single self-contained file (Plotly.js and all data
-are embedded), so it needs no server and no internet connection.
+**Live:** <https://bryanrinaldoo.github.io/uas-2602077622-seoul-bike/> (deployed automatically from `main` by GitHub Actions).
+
+**Offline:** open **`dashboard/analytics_dashboard.html`** in any browser. It is a single self-contained file (Plotly.js and
+all data are embedded), so it needs no server and no internet connection.
 
 | Tab | What you can do |
 |---|---|
@@ -138,10 +144,13 @@ checksum-verified copy when the repository files are absent. Results use scikit-
 notebook, checks the headline results against the report (advance MAE 186.4; 78 checks and 0 misses at the 1,200 trigger),
 rebuilds the dashboard and publishes it to GitHub Pages:
 
-- `/` → interactive dashboard (`analytics_dashboard.html`)
-- `/shift-review.html` → the notebook's compact shift-review page
+| Page | URL |
+|---|---|
+| Interactive dashboard (`analytics_dashboard.html`) | <https://bryanrinaldoo.github.io/uas-2602077622-seoul-bike/> |
+| Notebook's compact shift-review page (`dashboard.html`) | <https://bryanrinaldoo.github.io/uas-2602077622-seoul-bike/shift-review.html> |
 
-One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+If the results check fails, the deployment is skipped and the previously published version stays live.
+Pages is configured with **Settings → Pages → Source: GitHub Actions**.
 
 ## Limitations
 
