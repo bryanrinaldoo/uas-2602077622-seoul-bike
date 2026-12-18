@@ -95,7 +95,7 @@ footer a{color:#00796f}
       <div class="card"><h3>Season · all hours</h3><div class="chart short" id="cSeason"></div></div>
       <div class="card"><h3>Rain · open hours</h3><div class="chart short" id="cRain"></div></div>
     </div>
-    <div class="note"><b>Findings</b> (report §5, §9.1)
+    <div class="note"><b>Findings</b>
       <ul>
         <li>At 08:00, weekdays averaged 1,256 rentals compared with 413 on weekends. By 17:00, the profiles nearly coincided at about 1,139. An hour later they diverged sharply, with 1,658 weekday rentals against 1,114 on weekends.</li>
         <li>The annual 18:00 mean was 1,503, compared with 133 at 04:00. The shift lead can protect preparation time before the evening peak and consider the quieter hours for work that can safely move.</li>
@@ -129,7 +129,7 @@ footer a{color:#00796f}
       <p class="sub" id="rangeStats"></p>
     </div>
     <div class="card" style="margin-bottom:12px"><h3>Relative feature importance in the advance model</h3><div class="chart" id="cImp"></div></div>
-    <div class="note"><b>Findings</b> (report §6.4, §6.5, §9.2)
+    <div class="note"><b>Findings</b>
       <ul>
         <li>The advance forecast reduced MAE by 43.7% against the hourly mean and 42.7% against last week. The weather model with a closure rule had the lowest RMSE, but it uses observations unavailable at 16:00.</li>
         <li>The mean for the same hour over seven days contributed 42.3% and the median for four matching weekdays contributed 41.0%. These are properties of the fitted models, so they cannot establish what causes people to ride.</li>
@@ -158,8 +158,8 @@ footer a{color:#00796f}
       </div>
       <div class="card"><h3 id="dayTitle">Selected day</h3><div class="chart tall" id="cDay"></div></div>
     </div>
-    <div class="note rec"><b>Recommendation</b> (report executive summary, §9.3, §9.4)<br>Start a monitored trial at a forecast peak of 1,200 rentals per hour. In the historical comparison, this rule called for 78 checks across 81 open evenings and caught all 66 evenings that reached 1,500 rentals in an hour. At 15 minutes per check, it saved 45 minutes over the quarter. A higher trigger of 1,350 saved another 45 minutes but missed a busy Sunday. For four weeks, log the 16:00 prediction, the recommendation at both thresholds and the action actually taken; record check duration and station availability before and after intervention (§9.4). A forecast should trigger inspection before a supervisor commits vehicles or staff (§6.5).</div>
-    <div class="note warn"><b>Limitations</b> (report §10)
+    <div class="note rec"><b>Recommendation.</b> Start a monitored trial at a forecast peak of 1,200 rentals per hour. In the historical comparison, this rule called for 78 checks across 81 open evenings and caught all 66 evenings that reached 1,500 rentals in an hour. At 15 minutes per check, it saved 45 minutes over the quarter. A higher trigger of 1,350 saved another 45 minutes but missed a busy Sunday. For four weeks, log the 16:00 prediction, the recommendation at both thresholds and the action actually taken; record check duration and station availability before and after intervention. A forecast should trigger inspection before a supervisor commits vehicles or staff.</div>
+    <div class="note warn"><b>Limitations</b>
       <ul>
         <li><b>Recorded trips and unmet demand.</b> A bicycle that was unavailable cannot generate a rental record. To evaluate customer service, the operator would need station inventories, return capacity and evidence of unsuccessful rental attempts.</li>
         <li><b>Weather and closure information.</b> The weather comparison uses measurements taken during the target hour; applying it prospectively would require archived forecasts with issue times. The advance model avoids that timing problem, but it can miss sudden weather changes. Both the advance model and the schedule-adjusted comparisons assume known service status.</li>
